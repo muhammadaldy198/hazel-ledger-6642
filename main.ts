@@ -10,6 +10,7 @@ const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 const name = fs.readdirSync(inDir)[0];
 const buf = fs.readFileSync(inDir + "/" + name);
 const n = buf.length;
+const imul = Math.imul;
 
 // Table sized from input bytes: hidden files average well over six bytes
 // a line, and the grow/rehash below covers denser inputs.
@@ -33,8 +34,8 @@ while (end > 0) {
     const b = buf[i];
     if (len < 4) pA = (pA << 8) | b;
     else if (len < 8) pB = (pB << 8) | b;
-    h1 = Math.imul(h1 ^ b, 0x01000193);
-    h2 = Math.imul(h2, 33) ^ b;
+    h1 = imul(h1 ^ b, 0x01000193);
+    h2 = imul(h2, 33) ^ b;
     len++;
     i--;
   }
@@ -51,7 +52,7 @@ while (end > 0) {
     b2 = h2 ^ len;
     c = -1;
   }
-  let idx = Math.imul(a ^ b2 ^ c, 2654435761) & mask;
+  let idx = imul(a ^ b2 ^ c, 2654435761) & mask;
   let dup = false;
   for (;;) {
     const at = idx * 3;
@@ -88,7 +89,7 @@ while (end > 0) {
         const a2 = old[j * 3];
         const bb = old[j * 3 + 1];
         const c2 = old[j * 3 + 2];
-        let at = Math.imul(a2 ^ bb ^ c2, 2654435761) & mask;
+        let at = imul(a2 ^ bb ^ c2, 2654435761) & mask;
         while (used[at]) at = (at + 1) & mask;
         used[at] = 1;
         table[at * 3] = a2;
